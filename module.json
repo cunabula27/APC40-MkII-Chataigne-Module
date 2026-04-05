@@ -1266,7 +1266,7 @@
                         "action": "show"
                     }
                 },
-                "Clip": {
+                "Clip_Def": {
                     "type": "Integer",
                     "min": 1,
                     "max": 8,
@@ -1277,7 +1277,7 @@
                         "action": "show"
                     }
                 },
-                "Clip ": {
+                "Clip_Abl": {
                     "type": "Integer",
                     "min": 1,
                     "max": 5,
@@ -1288,7 +1288,7 @@
                         "action": "show"
                     }
                 },
-                "Clip  ": {
+                "Clip_Res": {
                     "type": "Integer",
                     "min": 1,
                     "max": 8,
