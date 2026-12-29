@@ -89,9 +89,9 @@ function moduleValueChanged(value) {
 
         if ((n <= 39) || (n >= 82 && n <= 86)) {                    // Clip and Scene Pads
             if (control == 1) {
-                localNote(noteArr[n][2].get(), n, value.get());
+                localNote(noteArr[n][2].get() + 1, n, value.get()); // Mode 0-15 is sent on Channel 1-16
             } else
-                localNote(value.get(), n, noteArr[n][1].get());     // Nb. Secondary colour continues to light if Primary 'Off'
+                localNote(value.get() + 1, n, noteArr[n][1].get()); // Nb. Secondary colour continues to light if Primary 'Off'
         } else if (n == 52 || n == 66) {                            // Clip Stop and Crossfade Assign
             localNote(control, n, value.get());
         } else if (n >= 48 && n <= 51) {                            // Record Arm / Solo / Mute / Track Select
@@ -601,7 +601,7 @@ function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c) {
     } else if (padStyle == 2) {             // Resolume
         n = (layer - 1) * 8 + clipl - 1;
     };
-    localNote(c, n, v);
+    localNote(c + 1, n, v);             // Mode 0-15 is sent on Channel 1-16
 };
 
 function setSceneLaunch(padStyle, row, scene, layer, v, c) {
@@ -612,7 +612,7 @@ function setSceneLaunch(padStyle, row, scene, layer, v, c) {
     } else if (padStyle == 2) {
         n = layer;
     };
-    localNote(c, n, v);
+    localNote(c + 1, n, v);             // Mode 0-15 is sent on Channel 1-16
 };
 
 function setClipStop(c, state, onoff) {
