@@ -90,8 +90,10 @@ function moduleValueChanged(value) {
         if ((n <= 39) || (n >= 82 && n <= 86)) {                    // Clip and Scene Pads
             if (control == 1) {
                 localNote(noteArr[n][2].get() + 1, n, value.get()); // Mode 0-15 is sent on Channel 1-16
-            } else
+            } else {
+                if (value.get() > 0) { localNote(1, n, 0); };       // Clear Primary colour, or it shows between blinks
                 localNote(value.get() + 1, n, noteArr[n][1].get()); // Nb. Secondary colour continues to light if Primary 'Off'
+            };
         } else if (n == 52 || n == 66) {                            // Clip Stop and Crossfade Assign
             localNote(control, n, value.get());
         } else if (n >= 48 && n <= 51) {                            // Record Arm / Solo / Mute / Track Select
