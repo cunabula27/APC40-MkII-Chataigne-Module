@@ -83,6 +83,7 @@ function moduleValueChanged(value) {
             || value.getControlAddress().contains("buttons"))) {
 
         var noteControl = parseNoteControl(noteArr, value);
+        if (noteControl == null) { return; };                       // No matching Note
         var n = noteControl[0];
         var control = noteControl[1];
 
@@ -111,33 +112,33 @@ function moduleValueChanged(value) {
 
 function noteOnEvent(channel, pitch) {
     if ((pitch >= 48 && pitch <= 52) || (pitch == 66)) {            // Track Control Pads
-        noteArr[pitch][channel][0].set(true);
+        setControl(noteArr[pitch][channel][0], true);
     } else {                                                        // Any other buttons
-        noteArr[pitch][0].set(true);
+        setControl(noteArr[pitch][0], true);
     };
 };
 
 function noteOffEvent(channel, pitch) {
     if ((pitch >= 48 && pitch <= 52) || (pitch == 66)) {            // Track Control Pads
-        noteArr[pitch][channel][0].set(false);
+        setControl(noteArr[pitch][channel][0], false);
     } else                                                          // Any other button
-        noteArr[pitch][0].set(false);
+        setControl(noteArr[pitch][0], false);
 };
 
 function ccEvent(channel, number, value) {
     if (number == 7) {                                              // Track Faders 
-        ccArr[number][channel][0].set(value / 127);
+        setControl(ccArr[number][channel][0], value / 127);
     } else if (number == 15) {                                      // Crossfader 
-        ccArr[number][0].set((value / 127) * 2 - 1);
+        setControl(ccArr[number][0], (value / 127) * 2 - 1);
     } else if ((number == 13 || number == 47)) {                    // Tempo and Cue Level
         if (value > 63) { value = value - 128; };
-        ccArr[number][0].set(value);
+        setControl(ccArr[number][0], value);
     } else if ((number == 14) || (number >= 48 && number <= 55)) {  // Master Fader and Track Knobs
-        ccArr[number][0].set(value / 127);
+        setControl(ccArr[number][0], value / 127);
     } else if (number >= 16 && number <= 23) {                      // Device Knobs
-        ccArr[number][channel].set(value / 127);
+        setControl(ccArr[number][channel], value / 127);
     } else                                                          // Footswitch
-        ccArr[number][0].set(value);
+        setControl(ccArr[number][0], value);
 };
 
 // THIS MODULE SPECIFIC FUNCTIONS ////////////
@@ -553,6 +554,7 @@ function clearPads(param) {
 
 function ringModeSingle(param) {
     var noteControl = parseNoteControl(ccArr, param);
+    if (noteControl == null) { return; };                           // Not a Ring Mode
     var n = noteControl[0];
     var c = noteControl[1];
     local.sendCC(c, n, param.get());
@@ -644,6 +646,10 @@ function localNote(c, n, v) {
 };
 
 // HELPERS ///////////////////////////////////
+
+function setControl(control, value) {       // Ignore Messages without a matching Control
+    if (control.name != null) { control.set(value); };
+};
 
 function parseNoteControl(arr, value) {
     for (var i = 0; i < arr.length; i++) {
