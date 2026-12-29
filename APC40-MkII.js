@@ -387,13 +387,18 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
     var descLight = "Choose the pad colour.";
     var descMode = "Set the way the pad lights.";
 
-    local.values.pads.clipLaunch.press.clear(false, true);
-    local.values.pads.clipLaunch.light.clear(false, true);
-    local.values.pads.clipLaunch.mode.clear(false, true);
+    var firstNames = ["Row 1 > Clip 1", "Track 1 > Clip 1", "Layer 1 > Clip 1"];
+    var firstPad = local.values.pads.clipLaunch.light.getControllables(true, false)[0];
 
-    local.values.pads.sceneLaunch.press.clear(false, true);
-    local.values.pads.sceneLaunch.light.clear(false, true);
-    local.values.pads.sceneLaunch.mode.clear(false, true);
+    if (firstPad == null || firstPad.niceName != firstNames[padStyle]) {    // Keep pads and their colors if the layout is the same
+        local.values.pads.clipLaunch.press.clear(false, true);
+        local.values.pads.clipLaunch.light.clear(false, true);
+        local.values.pads.clipLaunch.mode.clear(false, true);
+
+        local.values.pads.sceneLaunch.press.clear(false, true);
+        local.values.pads.sceneLaunch.light.clear(false, true);
+        local.values.pads.sceneLaunch.mode.clear(false, true);
+    };
 
     if (padStyle == 1) {                    // Ableton Style
         for (j = 1; j < 9; j++) {
