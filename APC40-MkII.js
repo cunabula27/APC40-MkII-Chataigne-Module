@@ -262,7 +262,7 @@ function ccArray() {                        // CC Buffer
         ccArr[i][0] = local.parameters.ledRingModes.trackKnobs_Top_.getChild(name);
     };
 
-    ccArr[64][0] = local.values.buttons.footswitch.footswitch;
+    ccArr[64][0] = local.values.footswitch.footswitch;
 
     ccArr[40][0] = local.parameters.ledRingModes.setByGroup.getChild("allTrackKnobs_Top_");
     ccArr[40][10] = local.parameters.ledRingModes.setByGroup.getChild("allDeviceKnobs_Right_");
