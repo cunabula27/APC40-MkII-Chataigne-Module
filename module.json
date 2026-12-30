@@ -340,11 +340,13 @@
                 "collapsed": true,
                 "Cue Level": {
                     "type": "Integer",
+                    "alwaysNotify": true,
                     "min": -63,
                     "max": 63
                 },
                 "Tempo": {
                     "type": "Integer",
+                    "alwaysNotify": true,
                     "min": -63,
                     "max": 63
                 }
