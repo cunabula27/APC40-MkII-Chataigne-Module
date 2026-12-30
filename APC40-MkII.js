@@ -4,9 +4,11 @@ var apcMode;
 var padStyle;
 var clipPress;
 var clipLight;
+var clipSecondary;
 var clipMode;
 var scenePress;
 var sceneLight;
+var sceneSecondary;
 var sceneMode;
 var knobIndex;
 var deviceRingIndex;
@@ -147,11 +149,15 @@ function moduleValueChanged(value) {
         var control = noteControl[1];
 
         if ((n <= 39) || (n >= 82 && n <= 86)) {                    // Clip and Scene Pads
-            if (control == 1) {
-                localNote(noteArr[n][2].get() + 1, n, value.get()); // Mode 0-15 is sent on Channel 1-16
+            var light = noteArr[n][1];
+            var mode = noteArr[n][2].get();
+            var secondary = noteArr[n][3].get();
+            if (control == 3 && mode == 0) { return; };             // Secondary Light only shows in the other Modes
+            if (control == 3 && secondary > 0 && light.sentColour == light.get()) {
+                localNote(mode + 1, n, secondary);                  // Sending Light again would restart the blinking
             } else {
-                if (value.get() > 0) { localNote(1, n, 0); };       // Clear Primary colour, or it shows between blinks
-                localNote(value.get() + 1, n, noteArr[n][1].get()); // Nb. Secondary colour continues to light if Primary 'Off'
+                if (control != 1 && mode > 0 && secondary == 0) { localNote(1, n, 0); };    // Clear Primary colour, or it shows between blinks
+                localPad(n, light.get(), mode, secondary);          // Nb. Secondary colour continues to light if Primary 'Off'
             };
         } else if (n == 52 || n == 66) {                            // Clip Stop and Crossfade Assign
             localNote(control, n, value.get());
@@ -216,6 +222,7 @@ function noteArray() {                      // Note Buffer
     noteArr[MIDI Note][0] Press
                       [1] Light
                       [2] Mode (if available)
+                      [3] Secondary Light (if available)
                     
     For notes that cover multiple tracks, format is:
     
@@ -447,6 +454,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
 
     var descPress = "Press the button, you know you want to.";
     var descLight = "Choose the pad colour.";
+    var descSecondary = "Choose a second colour for Oneshot, Pulsing and Blinking. At 0 the pad only uses Light.";
     var descMode = "Set the way the pad lights.";
 
     var firstNames = ["Row 1 > Clip 1", "Track 1 > Clip 1", "Layer 1 > Clip 1"];
@@ -455,10 +463,12 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
     if (firstPad == null || firstPad.niceName != firstNames[padStyle]) {    // Keep pads and their colors if the layout is the same
         local.values.pads.clipLaunch.press.clear(false, true);
         local.values.pads.clipLaunch.light.clear(false, true);
+        local.values.pads.clipLaunch.secondaryLight.clear(false, true);
         local.values.pads.clipLaunch.mode.clear(false, true);
 
         local.values.pads.sceneLaunch.press.clear(false, true);
         local.values.pads.sceneLaunch.light.clear(false, true);
+        local.values.pads.sceneLaunch.secondaryLight.clear(false, true);
         local.values.pads.sceneLaunch.mode.clear(false, true);
     };
 
@@ -466,13 +476,13 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
         for (j = 1; j < 9; j++) {
             for (k = 1; k < 6; k++) {       // Create Clip Launch Controls
                 var name = "Track " + j + " > Clip " + k;
-                constructClipLaunch(name, descPress, descLight, descMode);
+                constructClipLaunch(name, descPress, descLight, descSecondary, descMode);
             };
         };
 
         for (i = 1; i < 6; i++) {           // Create Scene Launch Controls
             name = "Scene " + i;
-            constructSceneLaunch(name, descPress, descLight, descMode);
+            constructSceneLaunch(name, descPress, descLight, descSecondary, descMode);
         };
 
         var padIndex = [];
@@ -484,10 +494,12 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
 
         clipPress = local.values.pads.clipLaunch.press.getControllables(true, false);
         clipLight = local.values.pads.clipLaunch.light.getControllables(true, false);
+        clipSecondary = local.values.pads.clipLaunch.secondaryLight.getControllables(true, false);
         clipMode = local.values.pads.clipLaunch.mode.getControllables(true, false);
 
         scenePress = local.values.pads.sceneLaunch.press.getControllables(true, false);
         sceneLight = local.values.pads.sceneLaunch.light.getControllables(true, false);
+        sceneSecondary = local.values.pads.sceneLaunch.secondaryLight.getControllables(true, false);
         sceneMode = local.values.pads.sceneLaunch.mode.getControllables(true, false);
 
         for (var i = 0; i < 40; i++) {
@@ -495,6 +507,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             clipPress[i].setAttribute("readonly", true);
             noteArr[padIndex[i]][1] = clipLight[i];
             noteArr[padIndex[i]][2] = clipMode[i];
+            noteArr[padIndex[i]][3] = clipSecondary[i];
         };
 
         for (var i = 0; i < 5; i++) {
@@ -502,6 +515,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             scenePress[i].setAttribute("readonly", true);
             noteArr[i + 82][1] = sceneLight[i];
             noteArr[i + 82][2] = sceneMode[i];
+            noteArr[i + 82][3] = sceneSecondary[i];
         };
 
     } else if (padStyle == 2) {             // Resolume Style
@@ -509,21 +523,23 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
         for (k = 1; k < 6; k++) {
             for (j = 1; j < 9; j++) {
                 name = "Layer " + k + " > Clip " + j;
-                constructClipLaunch(name, descPress, descLight, descMode);
+                constructClipLaunch(name, descPress, descLight, descSecondary, descMode);
             };
         };
 
         for (var i = 1; i < 6; i++) {       // Create Scene Launch Controls
             name = "Layer " + i;
-            constructSceneLaunch(name, descPress, descLight, descMode);
+            constructSceneLaunch(name, descPress, descLight, descSecondary, descMode);
         };
 
         clipPress = local.values.pads.clipLaunch.press.getControllables(true, false);
         clipLight = local.values.pads.clipLaunch.light.getControllables(true, false);
+        clipSecondary = local.values.pads.clipLaunch.secondaryLight.getControllables(true, false);
         clipMode = local.values.pads.clipLaunch.mode.getControllables(true, false);
 
         scenePress = local.values.pads.sceneLaunch.press.getControllables(true, false);
         sceneLight = local.values.pads.sceneLaunch.light.getControllables(true, false);
+        sceneSecondary = local.values.pads.sceneLaunch.secondaryLight.getControllables(true, false);
         sceneMode = local.values.pads.sceneLaunch.mode.getControllables(true, false);
 
         for (var i = 0; i < 40; i++) {
@@ -531,6 +547,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             clipPress[i].setAttribute("readonly", true);
             noteArr[i][1] = clipLight[i];
             noteArr[i][2] = clipMode[i];
+            noteArr[i][3] = clipSecondary[i];
         };
 
         var j = 5;
@@ -541,6 +558,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             scenePress[j].setAttribute("readonly", true);
             noteArr[i + 82][1] = sceneLight[j];
             noteArr[i + 82][2] = sceneMode[j];
+            noteArr[i + 82][3] = sceneSecondary[j];
         };
 
     } else if (padStyle == 0) {             // Default
@@ -548,13 +566,13 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
         for (k = 1; k < 6; k++) {
             for (j = 1; j < 9; j++) {
                 name = "Row " + k + " > Clip " + j;
-                constructClipLaunch(name, descPress, descLight, descMode);
+                constructClipLaunch(name, descPress, descLight, descSecondary, descMode);
             };
         };
 
         for (var i = 1; i < 6; i++) {       // Create Scene Launch Controls
             name = "Row " + i;
-            constructSceneLaunch(name, descPress, descLight, descMode);
+            constructSceneLaunch(name, descPress, descLight, descSecondary, descMode);
         };
 
         var padIndex = [];
@@ -566,10 +584,12 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
 
         clipPress = local.values.pads.clipLaunch.press.getControllables(true, false);
         clipLight = local.values.pads.clipLaunch.light.getControllables(true, false);
+        clipSecondary = local.values.pads.clipLaunch.secondaryLight.getControllables(true, false);
         clipMode = local.values.pads.clipLaunch.mode.getControllables(true, false);
 
         scenePress = local.values.pads.sceneLaunch.press.getControllables(true, false);
         sceneLight = local.values.pads.sceneLaunch.light.getControllables(true, false);
+        sceneSecondary = local.values.pads.sceneLaunch.secondaryLight.getControllables(true, false);
         sceneMode = local.values.pads.sceneLaunch.mode.getControllables(true, false);
 
         for (var i = 0; i < 40; i++) {
@@ -577,6 +597,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             clipPress[i].setAttribute("readOnly", true);
             noteArr[i][1] = clipLight[padIndex[i]];
             noteArr[i][2] = clipMode[padIndex[i]];
+            noteArr[i][3] = clipSecondary[padIndex[i]];
         };
 
         for (var i = 0; i < 5; i++) {
@@ -584,6 +605,7 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
             scenePress[i].setAttribute("readOnly", true);
             noteArr[i + 82][1] = sceneLight[i];
             noteArr[i + 82][2] = sceneMode[i];
+            noteArr[i + 82][3] = sceneSecondary[i];
         };
     };
     return padStyle;
@@ -691,6 +713,7 @@ function clearPads(param) {
             colour = (light.sentColour > 0) ? light.sentColour : light.sentEffectColour;
         } else {
             clearValue(light, 0);
+            clearValue(noteArr[i][3], 0);
         };
         clearValue(noteArr[i][2], "Primary Colour");
         if (!isReset || colour > 0) { localNote(1, i, colour); };
@@ -744,7 +767,7 @@ function ringModeGroupDevice(param) {
 
 // COMMANDS //////////////////////////////////
 
-function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c) {
+function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c, secondary) {
     if (padStyle == "") { return; };        // No layout selected
     if (padStyle == 0) {                    // Default
         n = (5 - row) * 8 + clipr - 1;
@@ -753,10 +776,10 @@ function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c) {
     } else if (padStyle == 2) {             // Resolume
         n = (layer - 1) * 8 + clipl - 1;
     };
-    localNote(c + 1, n, v);             // Mode 0-15 is sent on Channel 1-16
+    localPad(n, v, c, secondary);
 };
 
-function setSceneLaunch(padStyle, row, scene, layer, v, c) {
+function setSceneLaunch(padStyle, row, scene, layer, v, c, secondary) {
     if (padStyle == "") { return; };        // No layout selected
     if (padStyle == 0) {
         n = row;
@@ -765,7 +788,7 @@ function setSceneLaunch(padStyle, row, scene, layer, v, c) {
     } else if (padStyle == 2) {
         n = layer;
     };
-    localNote(c + 1, n, v);             // Mode 0-15 is sent on Channel 1-16
+    localPad(n, v, c, secondary);
 };
 
 function setClipStop(c, state, onoff) {
@@ -789,6 +812,14 @@ function setButtonLed(n, v) {
     if (n == 0) { return; };                // No button selected
     var c = 1;
     localNote(c, n, v);
+};
+
+function localPad(n, v, mode, secondary) {  // Clip and Scene Pads, with one or two colors
+    if (mode > 0 && secondary > 0) {
+        localNote(1, n, v);
+        v = secondary;
+    };
+    localNote(mode + 1, n, v);              // Mode 0-15 is sent on Channel 1-16
 };
 
 function localNote(c, n, v) {
@@ -836,9 +867,10 @@ function parseNoteControl(arr, value) {
     };
 };
 
-function constructSceneLaunch(name, descPress, descLight, descMode) {
+function constructSceneLaunch(name, descPress, descLight, descSecondary, descMode) {
     local.values.pads.sceneLaunch.press.addBoolParameter(name, descPress, false);
     local.values.pads.sceneLaunch.light.addIntParameter(name, descLight, 0, 0, 127);
+    local.values.pads.sceneLaunch.secondaryLight.addIntParameter(name, descSecondary, 0, 0, 127);
     local.values.pads.sceneLaunch.mode.addEnumParameter(name, descMode,
         "Primary Colour", 0,
         "Secondary Colour - Oneshot 1/24", 1,
@@ -859,9 +891,10 @@ function constructSceneLaunch(name, descPress, descLight, descMode) {
     );
 };
 
-function constructClipLaunch(name, descPress, descLight, descMode) {
+function constructClipLaunch(name, descPress, descLight, descSecondary, descMode) {
     local.values.pads.clipLaunch.press.addBoolParameter(name, descPress, false);
     local.values.pads.clipLaunch.light.addIntParameter(name, descLight, 0, 0, 127);
+    local.values.pads.clipLaunch.secondaryLight.addIntParameter(name, descSecondary, 0, 0, 127);
     local.values.pads.clipLaunch.mode.addEnumParameter(name, descMode,
         "Primary Colour", 0,
         "Secondary Colour - Oneshot 1/24", 1,

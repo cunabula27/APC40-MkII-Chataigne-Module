@@ -370,6 +370,10 @@
                     "type": "Container",
                     "collapsed": true
                 },
+                "Secondary Light": {
+                    "type": "Container",
+                    "collapsed": true
+                },
                 "Mode": {
                     "type": "Container",
                     "collapsed": true
@@ -430,6 +434,10 @@
                         "min": 0,
                         "max": 127
                     }
+                },
+                "Secondary Light": {
+                    "type": "Container",
+                    "collapsed": true
                 },
                 "Mode": {
                     "type": "Container",
@@ -1359,6 +1367,18 @@
                         "check": "notEquals",
                         "action": "show"
                     }
+                },
+                "Secondary Colour": {
+                    "description": "A second colour for Oneshot, Pulsing and Blinking. At 0 only Colour is sent.",
+                    "type": "Integer",
+                    "min": 0,
+                    "max": 127,
+                    "dependency": {
+                        "source": "layout",
+                        "value": "",
+                        "check": "notEquals",
+                        "action": "show"
+                    }
                 }
             }
         },
@@ -1453,6 +1473,18 @@
                         "Secondary Colour - Blinking 1/4": 14,
                         "Secondary Colour - Blinking 1/2": 15
                     },
+                    "dependency": {
+                        "source": "layout",
+                        "value": "",
+                        "check": "notEquals",
+                        "action": "show"
+                    }
+                },
+                "Secondary Colour": {
+                    "description": "A second colour for Oneshot, Pulsing and Blinking. At 0 only Colour is sent.",
+                    "type": "Integer",
+                    "min": 0,
+                    "max": 127,
                     "dependency": {
                         "source": "layout",
                         "value": "",
