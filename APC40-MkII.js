@@ -176,7 +176,7 @@ function moduleValueChanged(value) {
             if (control == 3 && secondary > 0 && light.sentColour == light.get()) {
                 localNote(mode + 1, n, secondary);                  // Sending Light again would restart the blinking
             } else {
-                if (control != 1 && mode > 0 && secondary == 0) { localNote(1, n, 0); };    // Clear Primary colour, or it shows between blinks
+                if ((control != 1 || light.sentColour > 0) && mode > 0 && secondary == 0) { localNote(1, n, 0); };    // Clear Primary colour, or it shows between blinks
                 localPad(n, light.get(), mode, secondary);          // Nb. Secondary colour continues to light if Primary 'Off'
             };
         } else if (n == 52 || n == 66) {                            // Clip Stop and Crossfade Assign
