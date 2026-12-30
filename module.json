@@ -1215,6 +1215,16 @@
                 "type": "Boolean",
                 "readOnly": true
             }
+        },
+        "Connection": {
+            "type": "Container",
+            "collapsed": true,
+            "Ready": {
+                "description": "On when the controller is connected and has been sent its Mode, Lights, Ring Modes and Knobs. Goes off and on again after every reconnection, so use it to run your own Actions.",
+                "type": "Boolean",
+                "readOnly": true,
+                "alwaysNotify": true
+            }
         }
     },
     "scripts": [

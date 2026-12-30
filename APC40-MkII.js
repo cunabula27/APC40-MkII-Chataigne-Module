@@ -11,6 +11,16 @@ var sceneMode;
 var knobIndex;
 var deviceRingIndex;
 
+var noteArr, ccArr, noteControl, name, desc, i, j, k, n, v, c;  // Creating these later can lose incoming MIDI
+
+var restoreDelay = 1.0;                     // Seconds to wait after connecting, the controller needs 0.4 to start
+var faderDelay = 0.1;                       // Seconds for the controller to report its faders
+var restoreRequested = false;               // Set to true to send everything again
+var restoreDue = false;
+var restoreTimer = 0;
+var readyTimer = 0;
+var ignoreFaders = false;
+
 var buttons = [
     "pan", 87,
     "sends", 88,
@@ -53,6 +63,33 @@ function init() {
         knobIndex = setKnobLayout(refresh);                         // Reload Knob Layout
         padStyle = setPadStyle(local.parameters.padLayout.get());   // Reload Pad Layout
     };
+    if (!local.values.connection.ready.get()) { restoreLights(true); };
+    script.setUpdateRate(20);
+    restoreRequested = true;
+};
+
+function update(deltaTime) {                // Times a restore, moduleValueChanged() sends it
+    if (restoreRequested) {
+        restoreRequested = false;
+        restoreDue = false;
+        ignoreFaders = false;
+        restoreTimer = isOutputOpen() ? restoreDelay : 0;
+        readyTimer = 0;
+        local.values.connection.ready.set(false);
+    } else if (restoreTimer > 0) {
+        restoreTimer = restoreTimer - deltaTime;
+        if (restoreTimer <= 0) {
+            readyTimer = 0;
+            restoreDue = true;
+            local.values.connection.ready.set(false);               // Always notifies, see module.json
+        };
+    } else if (readyTimer > 0) {
+        readyTimer = readyTimer - deltaTime;
+        if (readyTimer <= 0) {
+            ignoreFaders = false;
+            local.values.connection.ready.set(isOutputOpen());
+        };
+    };
 };
 
 // MODULE SPECIFIC FUNCTIONS /////////////////
@@ -62,8 +99,12 @@ function moduleParameterChanged(param) {
         if (param.name == "controllerMode") {
             apcMode = setAPC40mode(param.get()[0]);
             knobIndex = setKnobLayout(apcMode);
+            restoreRequested = true;
         } else if (param.name == "padLayout") {
             padStyle = setPadStyle(param.get());
+            restoreLights(true);
+        } else if (param.name == "devices" || param.name == "isConnected") {
+            restoreRequested = true;
         } else if (param.name == "debug") {
             debug(param);
         } else if (param.getParent().name == "setByGroup") {
@@ -77,6 +118,14 @@ function moduleParameterChanged(param) {
 };
 
 function moduleValueChanged(value) {
+    if (value.name == "ready") {
+        if (restoreDue) {
+            restoreDue = false;
+            restoreController();
+            readyTimer = faderDelay;
+        };
+        return;
+    };
     if //(local.parameters.utilities.manualControl.get() == true
     (value.getParent().name != "press"
         && (value.getControlAddress().contains("pads")
@@ -128,6 +177,7 @@ function noteOffEvent(channel, pitch) {
 };
 
 function ccEvent(channel, number, value) {
+    if (ignoreFaders && (number == 7 || number == 14 || number == 15)) { return; };
     if (number == 7) {                                              // Track Faders 
         setControl(ccArr[number][channel][0], value / 127);
     } else if (number == 15) {                                      // Crossfader 
@@ -527,6 +577,66 @@ function setPadStyle(padStyle) {            // Create and name Clip and Scene La
     return padStyle;
 };
 
+// CONNECTION ////////////////////////////////
+
+function isOutputOpen() {
+    return local.parameters.isConnected.get() && (local.parameters.devices.get()[1] != "");
+};
+
+function restoreController() {              // Send everything the controller forgets without power
+    ignoreFaders = true;                    // It reports its faders after the Mode, but they did not move
+    var mode = local.parameters.controllerMode.get()[0];
+    if (mode >= 0) { setAPC40mode(mode); };
+    restoreKnobs();
+    restoreLights(false);
+};
+
+function restoreKnobs() {
+    var channels = (apcMode == 0) ? 10 : 2;             // Tracks 2-8 and Master in Generic Mode only
+    for (var n = 63; n >= 16; n--) {                    // Backwards, to send each Ring Mode before its knob
+        if (n >= 32 && n <= 47) { continue; };          // Not a knob
+        var isRingMode = (n >= 56) || (n <= 31 && n >= 24);
+        for (var c = 0; c < channels; c++) {
+            var control = ccArr[n][c];
+            if (control.name == null) { continue; };    // Not used in this Mode
+            local.sendCC(c, n, isRingMode ? control.get() : Math.round(control.get() * 127));
+        };
+    };
+};
+
+function restoreLights(sendOff) {           // Without "Off", LEDs lit by Chataigne's own MIDI Commands stay on
+    for (var n = 0; n < 104; n++) {
+        var channels = isTrackNote(n) ? 8 : 1;
+        for (var c = 1; c <= channels; c++) { restoreLight(c, n, sendOff); };
+    };
+};
+
+function restoreLight(c, n, sendOff) {
+    var light = getLight(c, n);
+    if (light.name == null) { return; };
+    if (light.sentColour === undefined) { rememberLight(c, n, 0); };    // Nothing was sent yet
+    var colour = light.sentColour;
+    var effect = light.sentEffect;
+    var effectColour = light.sentEffectColour;
+
+    if (apcMode == 0 && !isPad(n)) { sendOff = false; };            // It would switch off a button toggled in Generic Mode
+    if (colour > 0 || sendOff) { localNote(c, n, colour); };
+    if (effect > 1) { localNote(effect, n, effectColour); };
+};
+
+function rememberLight(c, n, v) {           // Keep the last Message to each LED (from a value or a command)
+    var light = getLight(c, n);
+    if (light.name == null) { return; };
+    if (isPad(n) && c > 1) {                // The Primary Colour stays underneath
+        light.sentEffect = c;
+        light.sentEffectColour = v;
+    } else {
+        light.sentColour = v;
+        light.sentEffect = 1;
+        light.sentEffectColour = 0;
+    };
+};
+
 // UTILITIES /////////////////////////////////
 
 function debug(param) {
@@ -547,13 +657,13 @@ function clearPads(param) {
     if (param.name.contains("Clip")) {
         if (noteArr[40][0]) {
             for (var i = 0; i < 40; i++) {
-                local.sendNoteOff(1, i);
+                localNote(1, i, 0);
             };
         } else { local.sendNoteOn(1, i, noteArr[i][1]); }
     } else {
         if (noteArr[40][1]) {
             for (var i = 82; i < 87; i++) {
-                local.sendNoteOff(1, i);
+                localNote(1, i, 0);
             };
         } else { local.sendNoteOn(1, i, noteArr[i][1]); }
     };
@@ -645,6 +755,7 @@ function setButtonLed(n, v) {
 };
 
 function localNote(c, n, v) {
+    rememberLight(c, n, v);
     if (v > 0) {
         local.sendNoteOn(c, n, v);
     } else {
@@ -656,6 +767,19 @@ function localNote(c, n, v) {
 
 function setControl(control, value) {       // Ignore Messages without a matching Control
     if (control.name != null) { control.set(value); };
+};
+
+function getLight(c, n) {
+    if (n == 40) { return null; };          // Clear and reset triggers
+    return isTrackNote(n) ? noteArr[n][c][1] : noteArr[n][1];
+};
+
+function isPad(n) {                         // Clip and scene pads
+    return (n <= 39) || (n >= 82 && n <= 86);
+};
+
+function isTrackNote(n) {                   // One note on channels 1-8
+    return (n >= 48 && n <= 52) || (n == 66);
 };
 
 function parseNoteControl(arr, value) {
