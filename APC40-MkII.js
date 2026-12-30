@@ -104,6 +104,7 @@ function moduleParameterChanged(param) {
             padStyle = setPadStyle(param.get());
             restoreLights(true);
         } else if (param.name == "devices" || param.name == "isConnected") {
+            if (!local.parameters.isConnected.get()) { releaseButtons(); };
             restoreRequested = true;
         } else if (param.name == "debug") {
             debug(param);
@@ -583,6 +584,16 @@ function isOutputOpen() {
     return local.parameters.isConnected.get() && (local.parameters.devices.get()[1] != "");
 };
 
+function releaseButtons() {                 // An unplugged controller cannot send the release of a held button
+    for (var n = 0; n < 104; n++) {
+        if (n == 40) { continue; };                             // Clear and reset triggers
+        if (apcMode == 0 && isToggle(n)) { continue; };         // On without being held
+        var channels = isTrackNote(n) ? 8 : 1;
+        for (var c = 1; c <= channels; c++) { noteOffEvent(c, n); };
+    };
+    ccEvent(1, 64, 0);                      // Footswitch
+};
+
 function restoreController() {              // Send everything the controller forgets without power
     ignoreFaders = true;                    // It reports its faders after the Mode, but they did not move
     var mode = local.parameters.controllerMode.get()[0];
@@ -780,6 +791,10 @@ function isPad(n) {                         // Clip and scene pads
 
 function isTrackNote(n) {                   // One note on channels 1-8
     return (n >= 48 && n <= 52) || (n == 66);
+};
+
+function isToggle(n) {                      // Buttons that toggle in Generic Mode
+    return (n >= 48 && n <= 50) || (n >= 58 && n <= 61) || (n >= 87 && n <= 89);
 };
 
 function parseNoteControl(arr, value) {
