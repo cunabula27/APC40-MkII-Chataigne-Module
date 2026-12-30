@@ -66,6 +66,22 @@
                 "type": "Trigger"
             }
         },
+        "Colour Finder": {
+            "type": "Container",
+            "collapsed": false,
+            "Colour": {
+                "description": "Double-click to pick a colour and find its number. It changes to the closest colour the pads have.",
+                "type": "Color",
+                "default": [1, 1, 1, 1]
+            },
+            "Number": {
+                "description": "The number of this colour, to use for a pad's Light or in a command. Or enter a number to see its colour. This does not change any pad.",
+                "type": "Integer",
+                "default": 3,
+                "min": 0,
+                "max": 127
+            }
+        },
         "Clear and Reset Pads": {
             "type": "Container",
             "collapsed": true,
@@ -1330,14 +1346,33 @@
                         "action": "show"
                     }
                 },
+                "Choose Colour By": {
+                    "description": "Number is the pad's own colour number, 0 to 127. Picker finds the closest colour the pad has.",
+                    "type": "Enum",
+                    "options": {
+                        "Number": 0,
+                        "Picker": 1
+                    }
+                },
                 "Colour": {
                     "type": "Integer",
                     "min": 0,
                     "max": 127,
                     "dependency": {
-                        "source": "layout",
-                        "value": "",
-                        "check": "notEquals",
+                        "source": "chooseColourBy",
+                        "value": "0",
+                        "check": "equals",
+                        "action": "show"
+                    }
+                },
+                "Colour Picker": {
+                    "description": "Double-click to pick a colour. The pad shows the closest one it has. Black is off.",
+                    "type": "Color",
+                    "default": [1, 1, 1, 1],
+                    "dependency": {
+                        "source": "chooseColourBy",
+                        "value": "1",
+                        "check": "equals",
                         "action": "show"
                     }
                 },
@@ -1374,9 +1409,20 @@
                     "min": 0,
                     "max": 127,
                     "dependency": {
-                        "source": "layout",
-                        "value": "",
-                        "check": "notEquals",
+                        "source": "chooseColourBy",
+                        "value": "0",
+                        "check": "equals",
+                        "action": "show"
+                    }
+                },
+                "Secondary Colour Picker": {
+                    "description": "A second colour for Oneshot, Pulsing and Blinking. With black only Colour Picker is sent. To pick a colour, double-click and first raise the brightness bar on the right.",
+                    "type": "Color",
+                    "default": [0, 0, 0, 1],
+                    "dependency": {
+                        "source": "chooseColourBy",
+                        "value": "1",
+                        "check": "equals",
                         "action": "show"
                     }
                 }
@@ -1442,14 +1488,33 @@
                         "action": "show"
                     }
                 },
+                "Choose Colour By": {
+                    "description": "Number is the pad's own colour number, 0 to 127. Picker finds the closest colour the pad has.",
+                    "type": "Enum",
+                    "options": {
+                        "Number": 0,
+                        "Picker": 1
+                    }
+                },
                 "Colour": {
                     "type": "Integer",
                     "min": 0,
                     "max": 127,
                     "dependency": {
-                        "source": "layout",
-                        "value": "",
-                        "check": "notEquals",
+                        "source": "chooseColourBy",
+                        "value": "0",
+                        "check": "equals",
+                        "action": "show"
+                    }
+                },
+                "Colour Picker": {
+                    "description": "Double-click to pick a colour. The pad shows the closest one it has. Black is off.",
+                    "type": "Color",
+                    "default": [1, 1, 1, 1],
+                    "dependency": {
+                        "source": "chooseColourBy",
+                        "value": "1",
+                        "check": "equals",
                         "action": "show"
                     }
                 },
@@ -1486,9 +1551,20 @@
                     "min": 0,
                     "max": 127,
                     "dependency": {
-                        "source": "layout",
-                        "value": "",
-                        "check": "notEquals",
+                        "source": "chooseColourBy",
+                        "value": "0",
+                        "check": "equals",
+                        "action": "show"
+                    }
+                },
+                "Secondary Colour Picker": {
+                    "description": "A second colour for Oneshot, Pulsing and Blinking. With black only Colour Picker is sent. To pick a colour, double-click and first raise the brightness bar on the right.",
+                    "type": "Color",
+                    "default": [0, 0, 0, 1],
+                    "dependency": {
+                        "source": "chooseColourBy",
+                        "value": "1",
+                        "check": "equals",
                         "action": "show"
                     }
                 }
