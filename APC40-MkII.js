@@ -734,6 +734,7 @@ function ringModeGroupDevice(param) {
 // COMMANDS //////////////////////////////////
 
 function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c) {
+    if (padStyle == "") { return; };        // No layout selected
     if (padStyle == 0) {                    // Default
         n = (5 - row) * 8 + clipr - 1;
     } else if (padStyle == 1) {             // Ableton
@@ -745,6 +746,7 @@ function setClipLaunch(padStyle, row, track, layer, clipr, clipt, clipl, v, c) {
 };
 
 function setSceneLaunch(padStyle, row, scene, layer, v, c) {
+    if (padStyle == "") { return; };        // No layout selected
     if (padStyle == 0) {
         n = row;
     } else if (padStyle == 1) {
@@ -773,6 +775,7 @@ function setTrackControl(c, n, crossf, onoff) {
 };
 
 function setButtonLed(n, v) {
+    if (n == 0) { return; };                // No button selected
     var c = 1;
     localNote(c, n, v);
 };
