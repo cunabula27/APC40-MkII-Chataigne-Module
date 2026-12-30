@@ -683,7 +683,12 @@ function restoreLights(sendOff) {           // Without "Off", LEDs lit by Chatai
 function restoreLight(c, n, sendOff) {
     var light = getLight(c, n);
     if (light.name == null) { return; };
-    if (light.sentColour === undefined) { rememberLight(c, n, 0); };    // Nothing was sent yet
+    if (light.sentColour === undefined) {                           // Nothing was sent yet
+        rememberLight(c, n, 0);
+        if (isPad(n)) {                     // For clearValue(), adding it later on the MIDI thread is not safe
+            for (var i = 1; i < 4; i++) { noteArr[n][i].isCleared = false; };
+        };
+    };
     var colour = light.sentColour;
     var effect = light.sentEffect;
     var effectColour = light.sentEffectColour;
