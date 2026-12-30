@@ -90,6 +90,7 @@
                 "collapsed": true,
                 "All": {
                     "type": "Enum",
+                    "alwaysNotify": true,
                     "options": {
                         "Single": 1,
                         "Volume": 2,
@@ -99,6 +100,7 @@
                 },
                 "All Track Knobs (Top)": {
                     "type": "Enum",
+                    "alwaysNotify": true,
                     "options": {
                         "Single": 1,
                         "Volume": 2,
@@ -108,6 +110,7 @@
                 },
                 "All Device Knobs (Right)": {
                     "type": "Enum",
+                    "alwaysNotify": true,
                     "options": {
                         "Single": 1,
                         "Volume": 2,

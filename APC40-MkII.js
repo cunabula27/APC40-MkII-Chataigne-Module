@@ -380,10 +380,12 @@ function setKnobLayout(apcMode) {           // Create and name Knobs depending o
             desc = "Set LED Ring Mode";
             local.parameters.ledRingModes.setByGroup.addEnumParameter(name, desc, "Single", 1, "Volume", 2, "Pan", 3, "Off", 0);
             ccArr[40][i] = local.parameters.ledRingModes.setByGroup.getChild(name);
+            ccArr[40][i].setAttribute("alwaysNotify", true);        // Apply the same choice again
         };
 
         local.parameters.ledRingModes.setByGroup.addEnumParameter("Master", "Set Master Knob Rings", "Single", 1, "Volume", 2, "Pan", 3, "Off", 0);
         ccArr[40][9] = local.parameters.ledRingModes.setByGroup.getChild("Master");
+        ccArr[40][9].setAttribute("alwaysNotify", true);
         knobIndex = local.values.knobs.deviceKnobs_Right_.getControllables(true, false);
         deviceRingIndex = local.parameters.ledRingModes.deviceKnobs_Right_.getControllables(true, false);
 
