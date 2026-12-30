@@ -137,6 +137,10 @@ function moduleValueChanged(value) {
         && (value.getControlAddress().contains("pads")
             || value.getControlAddress().contains("buttons"))) {
 
+        if (value.isCleared) {                                      // Already sent by clearPads()
+            value.isCleared = false;
+            if (value.get() == 0) { return; };
+        };
         var noteControl = parseNoteControl(noteArr, value);
         if (noteControl == null) { return; };                       // No matching Note
         var n = noteControl[0];
@@ -677,19 +681,26 @@ function debug(param) {
 // LIGHT PARAMS //////////////////////////////
 
 function clearPads(param) {
-    if (param.name.contains("Clip")) {
-        if (noteArr[40][0]) {
-            for (var i = 0; i < 40; i++) {
-                localNote(1, i, 0);
-            };
-        } else { local.sendNoteOn(1, i, noteArr[i][1]); }
-    } else {
-        if (noteArr[40][1]) {
-            for (var i = 82; i < 87; i++) {
-                localNote(1, i, 0);
-            };
-        } else { local.sendNoteOn(1, i, noteArr[i][1]); }
+    var isClip = param.name.contains("Clip");
+    var isReset = param.name.contains("reset");
+    var last = isClip ? 39 : 86;
+    for (var i = isClip ? 0 : 82; i <= last; i++) {
+        var light = noteArr[i][1];
+        var colour = 0;
+        if (isReset) {                      // Keep the pad lit, also by a command
+            colour = (light.sentColour > 0) ? light.sentColour : light.sentEffectColour;
+        } else {
+            clearValue(light, 0);
+        };
+        clearValue(noteArr[i][2], "Primary Colour");
+        if (!isReset || colour > 0) { localNote(1, i, colour); };
     };
+};
+
+function clearValue(control, value) {       // Without sending it, which could undo a command that follows
+    if (control.name == null || control.get() == 0) { return; };
+    control.isCleared = true;
+    control.set(value);
 };
 
 function ringModeSingle(param) {
