@@ -56,6 +56,10 @@
             "Debug": {
                 "description": "Set all module logging to TRUE",
                 "type": "Boolean"
+            },
+            "Resend": {
+                "description": "Send the Mode, Lights, Ring Modes and Knobs to the controller again, in case another program has changed them. Ready goes off and on again.",
+                "type": "Trigger"
             }
         },
         "Clear and Reset Pads": {
@@ -1600,6 +1604,9 @@
                     "default": true
                 }
             }
+        },
+        "Resend to Controller": {
+            "callback": "resend"
         }
     }
 }

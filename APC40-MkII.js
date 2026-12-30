@@ -17,6 +17,7 @@ var restoreDelay = 1.0;                     // Seconds to wait after connecting,
 var faderDelay = 0.1;                       // Seconds for the controller to report its faders
 var restoreRequested = false;               // Set to true to send everything again
 var restoreDue = false;
+var resendDue = false;
 var restoreTimer = 0;
 var readyTimer = 0;
 var ignoreFaders = false;
@@ -113,6 +114,8 @@ function moduleParameterChanged(param) {
         } else {
             ringModeSingle(param);
         };
+    } else if (param.name == "resend") {
+        resend();
     } else {
         clearPads(param);
     };
@@ -120,9 +123,11 @@ function moduleParameterChanged(param) {
 
 function moduleValueChanged(value) {
     if (value.name == "ready") {
-        if (restoreDue) {
+        if (restoreDue || resendDue) {
+            var sendOff = resendDue;
             restoreDue = false;
-            restoreController();
+            resendDue = false;
+            restoreController(sendOff);
             readyTimer = faderDelay;
         };
         return;
@@ -594,12 +599,17 @@ function releaseButtons() {                 // An unplugged controller cannot se
     ccEvent(1, 64, 0);                      // Footswitch
 };
 
-function restoreController() {              // Send everything the controller forgets without power
+function resend() {                         // Runs on any thread, moduleValueChanged() sends it
+    resendDue = true;
+    local.values.connection.ready.set(false);
+};
+
+function restoreController(sendOff) {       // Send everything the controller forgets without power
     ignoreFaders = true;                    // It reports its faders after the Mode, but they did not move
     var mode = local.parameters.controllerMode.get()[0];
     if (mode >= 0) { setAPC40mode(mode); };
     restoreKnobs();
-    restoreLights(false);
+    restoreLights(sendOff);
 };
 
 function restoreKnobs() {
