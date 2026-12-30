@@ -49,10 +49,6 @@
         "Utilities": {
             "type": "Container",
             "collapsed": false,
-            "Manual Control": {
-                "description": "Set Pad and Button states by adjusting Values directly below. If you don't want external sources changing these states disconnect Input in Devices above.",
-                "type": "Boolean"
-            },
             "Debug": {
                 "description": "Set all module logging to TRUE",
                 "type": "Boolean"

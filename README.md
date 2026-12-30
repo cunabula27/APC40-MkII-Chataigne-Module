@@ -30,11 +30,6 @@ Yes, it was that much work.
 
 ## **Utilities**
 
-### Manual Control
-This setting currently has no effect. Changing any of the pad or button Light or Mode values by hand always updates the controller.
-
-All knobs can be controlled manually from Chataigne at any time, give visual feedback and do not jump from their position if you go back to controlling them properly.
-
 ### Debug
 Toggles logging for all connections and the module script.
 
@@ -76,6 +71,8 @@ By type. Sends Note Off to all pads in the block, resets mode to primary colour.
 By type. Resets every pad to its primary colour (if it's flashing or blinking or whatever) without changing that it's lit.
 
 All pad and buttons can have any of their visual properties set by hand.
+
+All knobs can be controlled manually from Chataigne at any time, give visual feedback and do not jump from their position if you go back to controlling them properly.
 
 ------
 

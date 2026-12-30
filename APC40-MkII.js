@@ -155,8 +155,7 @@ function moduleValueChanged(value) {
         };
         return;
     };
-    if //(local.parameters.utilities.manualControl.get() == true
-    (value.getParent().name != "press"
+    if (value.getParent().name != "press"
         && (value.getControlAddress().contains("pads")
             || value.getControlAddress().contains("buttons"))) {
 
