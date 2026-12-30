@@ -611,7 +611,7 @@ function resend() {                         // Runs on any thread, moduleValueCh
 };
 
 function restoreController(sendOff) {       // Send everything the controller forgets without power
-    ignoreFaders = true;                    // It reports its faders after the Mode, but they did not move
+    ignoreFaders = !local.parameters.utilities.readFadersOnConnect.get();   // The controller reports them after the Mode
     var mode = local.parameters.controllerMode.get()[0];
     if (mode >= 0) { setAPC40mode(mode); };
     restoreKnobs();

@@ -57,6 +57,10 @@
                 "description": "Set all module logging to TRUE",
                 "type": "Boolean"
             },
+            "Read Faders on Connect": {
+                "description": "Read the fader positions after every reconnection and Resend, before Ready turns on. Mappings will send on any position that changed. Not available in Ableton Live Mode, where the controller does not report them.",
+                "type": "Boolean"
+            },
             "Resend": {
                 "description": "Send the Mode, Lights, Ring Modes and Knobs to the controller again, in case another program has changed them. Ready goes off and on again.",
                 "type": "Trigger"
